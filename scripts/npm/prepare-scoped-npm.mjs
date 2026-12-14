@@ -26,7 +26,7 @@ for (const hook of ['preinstall', 'install', 'postinstall', 'prepare', 'prepubli
   assert.equal(source.scripts?.[hook], undefined, `Unexpected lifecycle hook: ${hook}`)
 }
 const temp = mkdtempSync(join(tmpdir(), 'dsh-scoped-npm-'))
-const pack = (cwd, destination) => JSON.parse(execFileSync('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', destination], { cwd, encoding: 'utf8' }))[0]
+const pack = (cwd, destination) => JSON.parse(execFileSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', destination], { cwd, encoding: 'utf8', shell: process.platform === 'win32' }))[0]
 const original = pack(root, temp)
 const archive = join(temp, original.filename)
 const entries = execFileSync('tar', ['-tzf', archive], { encoding: 'utf8' }).trim().split('\n')
