@@ -4,7 +4,19 @@ import { finishScheduled } from './persistence.mjs'
 const [manifest, request] = process.argv.slice(2)
 if (!manifest) process.exit(2)
 const finish = () => {
-  void finishScheduled(manifest, request).catch(async error => {
+  void (async () => {
+    // IPC can close before Electron releases its archive. Retry only the
+    // observed Windows sharing violation, keeping the same staged request.
+    for (;;) {
+      try { await finishScheduled(manifest, request); return }
+      catch (error) {
+        if (!['EBUSY', 'EPERM'].includes(error.code)) throw error
+        const data = JSON.parse(await readFile(manifest, 'utf8'))
+        if (data.request !== request || data.status !== 'scheduled') return
+        await new Promise(resolve => setTimeout(resolve, 1000))
+      }
+    }
+  })().catch(async error => {
     process.exitCode = 1
     try {
       const data = JSON.parse(await readFile(manifest, 'utf8'))
