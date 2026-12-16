@@ -1,66 +1,151 @@
 name: Publish verified npm release
+
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/npm-publish.yml']
+    inputs:
+      version:
+        description: 'Existing Dot MCP release version, e.g. 1.0.6'
+        required: true
+        type: string
   workflow_run:
     workflows: [Publish release]
     branches: [main]
     types: [completed]
+
 concurrency:
-  group: dot-mcp-npm-1.0.6
+  group: dot-mcp-npm-publication
   cancel-in-progress: false
+
 permissions:
   contents: read
   id-token: write
+
 jobs:
   publish:
     if: >-
+      github.repository == 'Tests4gptplay/dsh-dots' &&
       github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' || github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
-    env:
-      VERSION: '1.0.6'
-      RELEASE_SHA: '56134c244ae83ec733b73ca888d09789e9016ca9'
     steps:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           registry-url: https://registry.npmjs.org
       - run: npm install -g npm@latest --ignore-scripts
-      - name: Download and verify release archive
+
+      - name: Resolve and verify the official release
         env:
           GH_TOKEN: ${{ github.token }}
+          REQUESTED_VERSION: ${{ inputs.version }}
+          RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
         shell: bash
         run: |
           set -euo pipefail
-          tag="dsh-dot-mcp-v${VERSION}"
-          archive="dsh-dot-mcp-${VERSION}.tgz"
-          actual=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${tag}" --jq '.object.sha')
-          test "$actual" = "$RELEASE_SHA"
+          manifest_version() {
+            gh api "repos/$GITHUB_REPOSITORY/contents/package.json?ref=$1" --jq '.content' |
+              base64 -d | node -e '
+                const p = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+                if (p.name !== "dsh-dot-mcp" || typeof p.version !== "string") process.exit(1);
+                console.log(p.version);
+              '
+          }
+
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_run" ]]; then
+            [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+            VERSION=$(manifest_version "$RELEASE_SHA")
+          else
+            VERSION="$REQUESTED_VERSION"
+          fi
+          [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          tag="dsh-dot-mcp-v$VERSION"
+          ref="repos/$GITHUB_REPOSITORY/git/ref/tags/$tag"
+          [[ "$(gh api "$ref" --jq '.object.type')" == "commit" ]]
+          commit=$(gh api "$ref" --jq '.object.sha')
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_run" ]]; then
+            test "$commit" = "$RELEASE_SHA"
+          else
+            ancestry=$(gh api "repos/$GITHUB_REPOSITORY/compare/$commit...main" --jq '.status')
+            [[ "$ancestry" == "ahead" || "$ancestry" == "identical" ]]
+            test "$(manifest_version "$commit")" = "$VERSION"
+          fi
+          [[ "$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease --jq '(.isDraft or .isPrerelease)')" == "false" ]]
+
+          archive="dsh-dot-mcp-$VERSION.tgz"
           gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$archive" --pattern SHA256SUMS.txt
           test "$(wc -l < SHA256SUMS.txt)" -eq 1
           test "$(awk '{print $2}' SHA256SUMS.txt)" = "$archive"
           sha256sum --check SHA256SUMS.txt
           tar -xOf "$archive" package/package.json | node -e '
             const p = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
-            if (p.name !== "dsh-dot-mcp" || p.version !== process.env.VERSION) process.exit(1);
-          '
-      - name: Publish the exact verified archive to npm
+            if (p.name !== "dsh-dot-mcp" || p.version !== process.argv[1]) process.exit(1);
+          ' "$VERSION"
+          printf 'VERSION=%s\n' "$VERSION" >> "$GITHUB_ENV"
+
+      - name: Publish or verify the exact archive
         shell: bash
         run: |
           set -euo pipefail
-          archive="dsh-dot-mcp-${VERSION}.tgz"
-          if npm view "dsh-dot-mcp@${VERSION}" dist.integrity --json > existing-integrity.json 2>/dev/null && [[ -s existing-integrity.json ]]; then
-            node -e '
-              const fs = require("node:fs"), crypto = require("node:crypto");
-              const current = JSON.parse(fs.readFileSync("existing-integrity.json", "utf8"));
-              const expected = "sha512-" + crypto.createHash("sha512").update(fs.readFileSync(process.argv[1])).digest("base64");
-              if (current !== expected) process.exit(1);
-            ' "$archive"
-          else
-            npm publish "./$archive" --access public --tag latest --ignore-scripts
+          archive="dsh-dot-mcp-$VERSION.tgz"
+          registry="https://registry.npmjs.org/dsh-dot-mcp/$VERSION"
+          metadata=$(mktemp)
+          log=$(mktemp)
+          trap 'rm -f "$metadata" "$log"' EXIT
+
+          # 0 = exact public archive, 10 = absent, 11 = mismatch, 12 = registry unavailable.
+          check_registry() {
+            local status
+            status=$(curl -sS --retry 2 --max-time 12 --retry-max-time 30 \
+              -H 'Cache-Control: no-cache' -o "$metadata" -w '%{http_code}' "$registry") || return 12
+            case "$status" in
+              404) return 10 ;;
+              200)
+                node -e '
+                  const fs = require("node:fs"), crypto = require("node:crypto");
+                  const p = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+                  const integrity = "sha512-" + crypto.createHash("sha512").update(fs.readFileSync(process.argv[2])).digest("base64");
+                  if (p.name !== "dsh-dot-mcp" || p.version !== process.env.VERSION || p.dist?.integrity !== integrity) process.exit(1);
+                ' "$metadata" "$archive" || return 11
+                ;;
+              *) echo "npm registry returned HTTP $status" >&2; return 12 ;;
+            esac
+          }
+
+          published() {
+            printf 'dsh-dot-mcp@%s is public and matches the GitHub Release archive (%s).\n' "$VERSION" "$1" | tee -a "$GITHUB_STEP_SUMMARY"
+          }
+
+          state=0
+          check_registry || state=$?
+          case "$state" in
+            0) published "already published; no write"; exit 0 ;;
+            10) ;;
+            *) echo "::error::Cannot safely publish: npm lookup failed or its bytes differ (status $state)."; exit 1 ;;
+          esac
+
+          rc=0
+          npm publish "./$archive" --access public --tag latest --ignore-scripts > "$log" 2>&1 || rc=$?
+          cat "$log"
+          for delay in 0 2 5; do
+            if (( delay )); then sleep "$delay"; fi
+            state=0
+            check_registry || state=$?
+            case "$state" in
+              0) published "verified after publish attempt"; exit 0 ;;
+              11) echo "::error::Published npm bytes differ from the GitHub Release."; exit 1 ;;
+            esac
+          done
+
+          if (( rc != 0 && state == 10 )) &&
+             grep -qiF 'E409' "$log" &&
+             grep -qiF "Cannot publish over previously staged version \"$VERSION\"" "$log"; then
+            echo "::warning::dsh-dot-mcp@$VERSION is already staged, not public. A maintainer must approve it on npm."
+            printf 'dsh-dot-mcp@%s: pending maintainer approval on npm; not publicly published. No overwrite attempted.\n' "$VERSION" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
+          echo "::error::npm publication is not verified; see npm output and registry checks above."
+          exit 1
