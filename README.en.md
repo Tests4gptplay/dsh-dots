@@ -1,12 +1,12 @@
-# DSH Dot MCP 1.0.5
+# DSH Dot MCP 1.0.6
 
 **Use your Dot inside DSH—and let your Dot put DSH to work.**
 
 [中文](README.md) · [Setup guide](#connect-your-dot) · [2.0.0 release notes and screenshots](https://github.com/Tests4gptplay/dsh-dots/blob/v2.0.0/docs/releases/v2.0.0.en.md) · [Report an issue](https://github.com/Tests4gptplay/dsh-dots/issues)
 
-**Independent MCP edition 1.0.5:** Connect ChatGPT Dot to native DSH sessions, tools and workspaces, with Secure MCP Tunnel, proactive notifications and an independent plugin installation identity.
+**Independent MCP edition 1.0.6:** Connect ChatGPT Dot to native DSH sessions, tools and workspaces, with Secure MCP Tunnel, proactive notifications and an independent plugin installation identity.
 
-[Dot MCP 1.0.5 release notes](https://github.com/Tests4gptplay/dsh-dots/tree/dsh-dot-mcp-v1.0.5) · [Original 2.0.0 native checks](https://github.com/Tests4gptplay/dsh-dots/blob/v2.0.0/docs/releases/v2.0.0.en.md)
+[Dot MCP 1.0.6 release notes](https://github.com/Tests4gptplay/dsh-dots/tree/dsh-dot-mcp-v1.0.6) · [Original 2.0.0 native checks](https://github.com/Tests4gptplay/dsh-dots/blob/v2.0.0/docs/releases/v2.0.0.en.md)
 
 DSH Dot MCP brings [ChatGPT Dots](https://chatgpt.com/dots/home) into DeepSeek Harness. Chat with your own Dot inside DSH, or enable MCP so your Dot can use DSH's AI sessions, tools and workspaces to submit tasks and retrieve results.
 
@@ -26,15 +26,15 @@ This version adds **two-way collaboration between Dot and DSH**: use Dot in DSH,
 
 Existing features remain available: startup preload, retained pages across panel switches, light/dark themes, Chinese and English UI, reload, opening in an external browser, and Desktop login retention with check, apply and restore controls. The toolbar adds Back navigation, and clicking the Dots icon or title returns to Dot home.
 
-## Install DSH Dot MCP 1.0.5
+## Install DSH Dot MCP 1.0.6
 
 In DSH, open **Plugins → Add plugin** and enter the fixed release:
 
 ```text
-github:Tests4gptplay/dsh-dots#dsh-dot-mcp-v1.0.5
+github:Tests4gptplay/dsh-dots#dsh-dot-mcp-v1.0.6
 ```
 
-The published 1.0.2 npm package is `dsh-dot-mcp@1.0.2`, with `dsh-dot-mcp-1.0.2.tgz` in GitHub Releases. The simpler Dots edition remains on the [1.0.12 branch](https://github.com/Tests4gptplay/dsh-dots/tree/1.0.12) and can be installed with `github:Tests4gptplay/dsh-dots#1.0.12`.
+The published 1.0.6 npm package is `dsh-dot-mcp@1.0.6`, with `dsh-dot-mcp-1.0.6.tgz` in GitHub Releases. The simpler Dots edition remains on the [1.0.12 branch](https://github.com/Tests4gptplay/dsh-dots/tree/1.0.12) and can be installed with `github:Tests4gptplay/dsh-dots#1.0.12`.
 
 For the complete connection walkthrough, see the [setup guide](#connect-your-dot); the same five-step guide is expandable at the bottom of Dots Settings.
 
@@ -89,5 +89,7 @@ In **DSH Settings → Dot MCP → Skills**, search for and review reusable troub
 ## Support the project
 
 Thank you for supporting DSH Dots development and maintenance. [Donations and sponsorship](SPONSOR.md) · [GitHub Sponsors](https://github.com/sponsors/Tests4gptplay) · [Ko-fi](https://ko-fi.com/kou392350) · [Alipay](SPONSOR.md#alipay--支付宝)
+
+1.0.6 fixes native-tool listing and invocation on DSH 0.3.0-rc.2 while preserving the host’s session scope and approval flow.
 
 1.0.5 fixes login-retention repair failing while Windows still holds the installation archive during shutdown; application continues after the lock is released.

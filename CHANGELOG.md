@@ -1,5 +1,13 @@
 # 更新记录
 
+## DSH Dot MCP 1.0.6
+
+- 修复 DSH 0.3.0-rc.2 下原生工具枚举和调用报 `nativeTools.resolve is not a function` 的问题（[#5](https://github.com/Tests4gptplay/dsh-dots/issues/5)）。按会话枚举，保留宿主审批及旧宿主工具接口。
+
+## DSH Dot MCP 1.0.5
+
+- 修复 Windows 退出期间安装文件仍被占用时，登录保持修复提前失败的问题。
+
 ## DSH Dot MCP 1.0.4
 
 - 新增可搜索的本地排障技能库。Dot 可读取并补充验证过的经验；也可在「设置 → Dot MCP → 排障技能」维护条目。新装默认留空，已有条目保留。

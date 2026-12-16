@@ -1,20 +1,48 @@
 name: Publish verified npm release
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: [Publish release]
+    branches: [main]
+    types: [completed]
 permissions:
   contents: read
   id-token: write
 jobs:
   publish:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
+    env:
+      VERSION: '1.0.6'
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           registry-url: https://registry.npmjs.org
       - run: npm install -g npm@latest --ignore-scripts
-      - name: Download release archive
+      - name: Download and verify release archive
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download dsh-dot-mcp-v1.0.5 --repo Tests4gptplay/dsh-dots --pattern 'dsh-dot-mcp-1.0.5.tgz'
-      - run: npm publish './dsh-dot-mcp-1.0.5.tgz' --access public --tag latest --ignore-scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="dsh-dot-mcp-v${VERSION}"
+          archive="dsh-dot-mcp-${VERSION}.tgz"
+          actual=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${tag}" --jq '.object.sha')
+          if [[ "${GITHUB_EVENT_NAME}" == 'workflow_run' ]]; then
+            test "$actual" = "$RELEASE_SHA"
+          fi
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$archive" --pattern SHA256SUMS.txt
+          test "$(wc -l < SHA256SUMS.txt)" -eq 1
+          test "$(awk '{print $2}' SHA256SUMS.txt)" = "$archive"
+          sha256sum --check SHA256SUMS.txt
+          tar -xOf "$archive" package/package.json | node -e '
+            const p = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+            if (p.name !== "dsh-dot-mcp" || p.version !== process.env.VERSION) process.exit(1);
+          '
+      - run: npm publish "./dsh-dot-mcp-${VERSION}.tgz" --access public --tag latest --ignore-scripts

@@ -125,7 +125,7 @@ export function createDshAdapter(ctx, peer, options = {}) {
       ['title', 'symptom', 'resolution', 'verification']), false, async a => ({ skill: await skills.save(a) }))
   }
   add('dsh_status', 'Inspect DSH native APIs. Prefer direct DSH API/plugin/tool calls for the user\'s task; use a chat session only for work that requires an Agent conversation.', schema(), true,
-    async () => ({ plugin: 'dsh-dot-mcp', version: '1.0.5',
+    async () => ({ plugin: 'dsh-dot-mcp', version: '1.0.6',
       namespaces: [...new Set(registry().map(d => d.namespace))].sort(),
       nativeApiCount: registry().length, nativeApiAvailable: Boolean(getService(ctx, 'typertGateway')), toolsAvailable: Boolean(getService(ctx, 'tools')),
       ...(options.skills ? { skillGuidance: SKILL_GUIDANCE } : {}),
@@ -211,6 +211,12 @@ export function createDshAdapter(ctx, peer, options = {}) {
     const resolved = await controller.resolveAgent(sessionId)
     if (resolved.error) throw resolved.error
     const agent = resolved.agent
+    // New hosts expose the current root's callable entries for this exact Agent.
+    // Never fall back to the unscoped registry or call a definition directly.
+    if (typeof nativeTools.getAll === 'function' && typeof nativeTools.resolve !== 'function'
+        && typeof nativeTools.schemas !== 'function') {
+      return action(nativeTools, agent, undefined, true)
+    }
     const modelSelection = agent.model.current()
     // Unconfigured sessions can still inspect globally available tools.
     const toolSet = modelSelection ? await nativeTools.resolve({ agent, modelSelection, signal }) : undefined
@@ -218,11 +224,22 @@ export function createDshAdapter(ctx, peer, options = {}) {
   }
   add('dsh_tools', 'List DSH native tools and argument schemas for a session, including installed file, shell, computer-use and plugin tools when enabled in that session.',
     schema(session, ['sessionId']), true,
-    ({ sessionId }, signal) => withTools(sessionId, signal, async (nativeTools, agent, toolSet) => ({ tools: nativeTools.schemas(agent, toolSet) })))
+    ({ sessionId }, signal) => withTools(sessionId, signal, async (nativeTools, agent, toolSet, scopedRoot) => ({
+      tools: scopedRoot
+        ? nativeTools.getAll(agent).map(({ name, description, parameters, deferLoading }) => ({
+          name, description, parameters, ...(deferLoading === true ? { deferLoading } : {}),
+        }))
+        : nativeTools.schemas(agent, toolSet),
+    })))
   add('dsh_tool_call', 'Execute a native DSH tool in a session through the existing executor and approval policy. Use dsh_tools for its actual schema. Native background jobs keep their native job IDs.',
     schema({ ...session, name: str, arguments: obj }, ['sessionId', 'name', 'arguments']), false,
-    ({ sessionId, name, arguments: args }, signal) => withTools(sessionId, signal, async (nativeTools, agent, toolSet) => {
-      const result = await nativeTools.execute({ calls: [{ type: 'tool-call', id: randomUUID(), name, arguments: JSON.stringify(args) }], agent, toolSet, signal })
+    ({ sessionId, name, arguments: args }, signal) => withTools(sessionId, signal, async (nativeTools, agent, toolSet, scopedRoot) => {
+      const result = await nativeTools.execute({
+        calls: [{ type: 'tool-call', id: randomUUID(), name, arguments: JSON.stringify(args) }],
+        agent,
+        ...(scopedRoot ? {} : { toolSet }),
+        signal: scopedRoot ? (signal ?? new AbortController().signal) : signal,
+      })
       const value = { sessionId, ...result }
       const images = []
       for (const item of result.results ?? []) {

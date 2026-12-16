@@ -1,12 +1,12 @@
-# DSH Dot MCP 1.0.5
+# DSH Dot MCP 1.0.6
 
 **在 DSH 里使用 Dot，让 Dot 调用 DSH 完成工作。**
 
 [English](README.en.md) · [完整配置指南](#连接自己的-dot) · [2.0.0 更新记录与实机展示](https://github.com/Tests4gptplay/dsh-dots/blob/v2.0.0/docs/releases/v2.0.0.md) · [问题反馈](https://github.com/Tests4gptplay/dsh-dots/issues)
 
-**独立 MCP 版 1.0.5：** Dot 与 DSH 通过 MCP 协作，包含完整工具调用、Secure MCP Tunnel、主动通知和原生工作区操作；与简洁版 Dots 使用不同的插件安装身份。
+**独立 MCP 版 1.0.6：** Dot 与 DSH 通过 MCP 协作，包含完整工具调用、Secure MCP Tunnel、主动通知和原生工作区操作；与简洁版 Dots 使用不同的插件安装身份。
 
-[Dot MCP 1.0.5 正式发行说明](https://github.com/Tests4gptplay/dsh-dots/tree/dsh-dot-mcp-v1.0.5) · [原 2.0.0 实机说明](https://github.com/Tests4gptplay/dsh-dots/blob/v2.0.0/docs/releases/v2.0.0.md)
+[Dot MCP 1.0.6 正式发行说明](https://github.com/Tests4gptplay/dsh-dots/tree/dsh-dot-mcp-v1.0.6) · [原 2.0.0 实机说明](https://github.com/Tests4gptplay/dsh-dots/blob/v2.0.0/docs/releases/v2.0.0.md)
 
 DSH Dot MCP 将 [ChatGPT Dots](https://chatgpt.com/dots/home) 带入 DeepSeek Harness。你可以在 DSH 内与自己的 Dot 对话，也可以开启 MCP，让 Dot 使用 DSH 的 AI 会话、工具和工作区，提交任务并取回结果。
 
@@ -26,15 +26,15 @@ DSH Dot MCP 将 [ChatGPT Dots](https://chatgpt.com/dots/home) 带入 DeepSeek Ha
 
 原有体验继续保留：启动预加载、切换面板时保留页面、明暗主题适配、中英文界面、刷新、外部浏览器打开，以及 Desktop 登录保持的检查、应用和恢复。顶部增加网页后退按钮，点击 Dots 图标与名称可返回 Dot 首页。
 
-## 安装 DSH Dot MCP 1.0.5
+## 安装 DSH Dot MCP 1.0.6
 
 在 DSH「插件 → 添加插件」中输入 Git 安装地址：
 
 ```text
-github:Tests4gptplay/dsh-dots#dsh-dot-mcp-v1.0.5
+github:Tests4gptplay/dsh-dots#dsh-dot-mcp-v1.0.6
 ```
 
-已发布的 1.0.2 npm 包为 `dsh-dot-mcp@1.0.2`，GitHub Release 附带 `dsh-dot-mcp-1.0.2.tgz`。简洁版 Dots 保留在 [1.0.12 分支](https://github.com/Tests4gptplay/dsh-dots/tree/1.0.12)，可输入 `github:Tests4gptplay/dsh-dots#1.0.12` 安装。
+已发布的 1.0.6 npm 包为 `dsh-dot-mcp@1.0.6`，GitHub Release 附带 `dsh-dot-mcp-1.0.6.tgz`。简洁版 Dots 保留在 [1.0.12 分支](https://github.com/Tests4gptplay/dsh-dots/tree/1.0.12)，可输入 `github:Tests4gptplay/dsh-dots#1.0.12` 安装。
 
 安装与连接步骤见下方 [完整配置指南](#连接自己的-dot)，设置页底部也提供可折叠的五步引导。
 
@@ -89,5 +89,7 @@ ChatGPT Dot 的**主动事件触发**采用官方 MCP Events 的 Webhook 协议�
 ## 支持项目
 
 感谢支持 DSH Dots 的开发与维护。[捐赠与赞助](SPONSOR.md) · [GitHub Sponsors](https://github.com/sponsors/Tests4gptplay) · [Ko-fi](https://ko-fi.com/kou392350) · [支付宝](SPONSOR.md#alipay--支付宝)
+
+1.0.6 修复 DSH 0.3.0-rc.2 下的原生工具枚举和调用错误，保留宿主的会话作用域与审批流程。
 
 1.0.5 修复 Windows 退出期间安装文件仍被占用时登录保持修复提前失败的问题，等待占用释放后继续应用。
