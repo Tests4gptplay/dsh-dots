@@ -1,10 +1,16 @@
 name: Publish verified npm release
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/npm-publish.yml']
   workflow_run:
     workflows: [Publish release]
     branches: [main]
     types: [completed]
+concurrency:
+  group: dot-mcp-npm-1.0.6
+  cancel-in-progress: false
 permissions:
   contents: read
   id-token: write
@@ -12,13 +18,13 @@ jobs:
   publish:
     if: >-
       github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' || github.event_name == 'push' ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     env:
       VERSION: '1.0.6'
-      RELEASE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      RELEASE_SHA: '56134c244ae83ec733b73ca888d09789e9016ca9'
     steps:
       - uses: actions/setup-node@v4
         with:
@@ -34,9 +40,7 @@ jobs:
           tag="dsh-dot-mcp-v${VERSION}"
           archive="dsh-dot-mcp-${VERSION}.tgz"
           actual=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${tag}" --jq '.object.sha')
-          if [[ "${GITHUB_EVENT_NAME}" == 'workflow_run' ]]; then
-            test "$actual" = "$RELEASE_SHA"
-          fi
+          test "$actual" = "$RELEASE_SHA"
           gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$archive" --pattern SHA256SUMS.txt
           test "$(wc -l < SHA256SUMS.txt)" -eq 1
           test "$(awk '{print $2}' SHA256SUMS.txt)" = "$archive"
@@ -45,4 +49,18 @@ jobs:
             const p = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
             if (p.name !== "dsh-dot-mcp" || p.version !== process.env.VERSION) process.exit(1);
           '
-      - run: npm publish "./dsh-dot-mcp-${VERSION}.tgz" --access public --tag latest --ignore-scripts
+      - name: Publish the exact verified archive to npm
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="dsh-dot-mcp-${VERSION}.tgz"
+          if npm view "dsh-dot-mcp@${VERSION}" dist.integrity --json > existing-integrity.json 2>/dev/null && [[ -s existing-integrity.json ]]; then
+            node -e '
+              const fs = require("node:fs"), crypto = require("node:crypto");
+              const current = JSON.parse(fs.readFileSync("existing-integrity.json", "utf8"));
+              const expected = "sha512-" + crypto.createHash("sha512").update(fs.readFileSync(process.argv[1])).digest("base64");
+              if (current !== expected) process.exit(1);
+            ' "$archive"
+          else
+            npm publish "./$archive" --access public --tag latest --ignore-scripts
+          fi
