@@ -86,6 +86,10 @@ When reporting an [issue](https://github.com/Tests4gptplay/dsh-dots/issues), inc
 
 In **DSH Settings → Dot MCP → Skills**, search for and review reusable troubleshooting notes. MCP advertises the library before a call and includes the full catalog when an operation fails. Dot reads relevant entries and decides whether they apply. Dot checks the library before reporting failure and saves or updates a learned note before ending once it has verified a fix; the panel also lets you edit or delete learned notes. A fresh library starts empty; any built-in entries are read-only. Notes are stored in this DSH profile, are not automatically executed, and do not grant permissions. Do not include secrets or private logs.
 
+## License
+
+The project's own work, where it has the right to relicense, is available under [MIT + NO CLAUDE (MITNC-1.0)](LICENSE). Third-party material keeps its original license, and prior MIT releases retain their original terms.
+
 ## Support the project
 
 Thank you for supporting DSH Dots development and maintenance. [Donations and sponsorship](SPONSOR.md) · [GitHub Sponsors](https://github.com/sponsors/Tests4gptplay) · [Ko-fi](https://ko-fi.com/kou392350) · [Alipay](SPONSOR.md#alipay--支付宝)
@@ -93,7 +97,3 @@ Thank you for supporting DSH Dots development and maintenance. [Donations and sp
 1.0.6 fixes native-tool listing and invocation on DSH 0.3.0-rc.2 while preserving the host’s session scope and approval flow.
 
 1.0.5 fixes login-retention repair failing while Windows still holds the installation archive during shutdown; application continues after the lock is released.
-
-## License
-
-The project's own work, where it has the right to relicense, is available under [MIT + NO CLAUDE (MITNC-1.0)](LICENSE). Third-party material keeps its original license, and prior MIT releases retain their original terms.

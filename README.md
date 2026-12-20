@@ -86,6 +86,10 @@ ChatGPT Dot 的**主动事件触发**采用官方 MCP Events 的 Webhook 协议�
 
 在 **DSH 设置 → Dot MCP → 排障技能** 可搜索和查看排障经验。MCP 在调用前提示有排障技能库，执行失败时附带完整索引，由 Dot 阅读条目并结合现场判断。Dot 在报告失败前须查阅，验证解决后须先新增或修订学习条目再结束，你也可以在面板编辑或删除学习条目；新安装的技能库默认留空；如有内置技能，则为只读。条目存放在当前 DSH 配置中，不会自动执行或授予权限，请勿保存密钥和私密日志。
 
+## 许可证
+
+本项目自有且有权换证的部分采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE)。第三方内容保留原许可；先前按 MIT 发布的版本仍按原许可使用。
+
 ## 支持项目
 
 感谢支持 DSH Dots 的开发与维护。[捐赠与赞助](SPONSOR.md) · [GitHub Sponsors](https://github.com/sponsors/Tests4gptplay) · [Ko-fi](https://ko-fi.com/kou392350) · [支付宝](SPONSOR.md#alipay--支付宝)
@@ -93,7 +97,3 @@ ChatGPT Dot 的**主动事件触发**采用官方 MCP Events 的 Webhook 协议�
 1.0.6 修复 DSH 0.3.0-rc.2 下的原生工具枚举和调用错误，保留宿主的会话作用域与审批流程。
 
 1.0.5 修复 Windows 退出期间安装文件仍被占用时登录保持修复提前失败的问题，等待占用释放后继续应用。
-
-## 许可证
-
-本项目自有且有权换证的部分采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE)。第三方内容保留原许可；先前按 MIT 发布的版本仍按原许可使用。
