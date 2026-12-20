@@ -93,3 +93,7 @@ Thank you for supporting DSH Dots development and maintenance. [Donations and sp
 1.0.6 fixes native-tool listing and invocation on DSH 0.3.0-rc.2 while preserving the host’s session scope and approval flow.
 
 1.0.5 fixes login-retention repair failing while Windows still holds the installation archive during shutdown; application continues after the lock is released.
+
+## License
+
+The project's own work, where it has the right to relicense, is available under [MIT + NO CLAUDE (MITNC-1.0)](LICENSE). Third-party material keeps its original license, and prior MIT releases retain their original terms.
