@@ -19,7 +19,3 @@ github:Tests4gptplay/dsh-dots#v1.0.14
 [项目主页与安装说明](https://github.com/Tests4gptplay/dsh-dots) · [更新记录](https://github.com/Tests4gptplay/dsh-dots/releases) · [问题反馈](https://github.com/Tests4gptplay/dsh-dots/issues)
 
 1.0.14 修复 Windows 退出期间安装文件仍被占用时登录保持修复提前失败的问题，等待占用释放后继续应用。
-
-## 许可证
-
-本项目自有且有权换证的部分采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE)。第三方内容保留原许可；先前按 MIT 发布的版本仍按原许可使用。

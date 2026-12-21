@@ -19,7 +19,3 @@ Open **DSH Dots** in the sidebar and sign in on the official ChatGPT page. Manag
 [Project and installation](https://github.com/Tests4gptplay/dsh-dots) · [Release notes](https://github.com/Tests4gptplay/dsh-dots/releases) · [Issues](https://github.com/Tests4gptplay/dsh-dots/issues)
 
 1.0.14 fixes login-retention repair failing while Windows still holds the installation archive during shutdown; application continues after the lock is released.
-
-## License
-
-The project's own work, where it has the right to relicense, is available under [MIT + NO CLAUDE (MITNC-1.0)](LICENSE). Third-party material keeps its original license, and prior MIT releases retain their original terms.
