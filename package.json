@@ -72,7 +72,7 @@
     "url": "git+https://github.com/Tests4gptplay/dsh-dots.git"
   },
   "homepage": "https://github.com/Tests4gptplay/dsh-dots#readme",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "author": "Tests4gptplay",
   "bugs": {
     "url": "https://github.com/Tests4gptplay/dsh-dots/issues"
